@@ -1,9 +1,11 @@
-import { act, useEffect, useReducer } from "react";
+import { useEffect, useReducer } from "react";
 import Header from "./Header";
 import Main from "./Main";
-import { queries } from "@testing-library/dom";
+import Loader from "./Loader";
+import Error from "./Error";
+import StartScreen from "./StartScreen";
 const initialState = {
-  qustion: [],
+  questions: [],
   status: "loading",
 };
 function reducer(state, action) {
@@ -11,7 +13,7 @@ function reducer(state, action) {
     case "dataReceived":
       return {
         ...state,
-        qustions: action.payload,
+        questions: action.payload,
         status: "ready",
       };
     case "dataFailed":
@@ -21,19 +23,21 @@ function reducer(state, action) {
   }
 }
 export default function App() {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [{ questions, status }, dispatch] = useReducer(reducer, initialState);
+  const numQuestions = questions.length;
   useEffect(function () {
     fetch(`http://localhost:8000/questions`)
       .then((res) => res.json())
       .then((data) => dispatch({ type: "dataReceived", payload: data }))
       .catch((err) => dispatch({ type: "dataFailed" }));
-  });
+  }, []);
   return (
     <div className="app">
       <Header />
       <Main>
-        <p>1/15</p>
-        <p>Qustion</p>
+        {status === "loading" && <Loader />}
+        {status === "error" && <Error />}
+        {status === "ready" && <StartScreen numQuestions={numQuestions} />}
       </Main>
     </div>
   );
