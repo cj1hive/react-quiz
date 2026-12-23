@@ -1,12 +1,18 @@
-import Options from "./options"
-function Question({question,dispatch, answer}){
-    console.log(question)
-    return(
-        <div><h4>{question.question}
-        <Options question={question} dispatch={dispatch} answer={answer} />
-        </h4>
-        
-        </div>
-    )
+import { useQuiz } from "../contexts/QuizContext";
+import Options from "./options";
+
+function Question() {
+  const { questions, index } = useQuiz();
+  const question = questions.at(index);
+
+  console.log(question);
+
+  return (
+    <div>
+      <h4>{question.question}</h4>
+      <Options question={question} />
+    </div>
+  );
 }
-export default Question
+
+export default Question;
